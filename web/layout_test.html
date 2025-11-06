@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>布局测试页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .left-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 3px solid #ff6b6b;
+        }
+        
+        .right-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 3px solid #4ecdc4;
+        }
+        
+        .panel-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .algorithm-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .algorithm-card {
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8ecff 100%);
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .algorithm-name {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .parameter-group {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .parameter-label {
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .parameter-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .parameter-input {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .range-slider {
+            flex: 2;
+            height: 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+        }
+        
+        .range-value {
+            min-width: 80px;
+            text-align: center;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .measurement {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+        
+        .left-panel, .right-panel {
+            position: relative;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .algorithm-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 布局测试页面</h1>
+            <p>验证左右板块是否真正实现50%:50%布局</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- 左侧面板 -->
+            <div class="left-panel">
+                <div class="measurement" id="leftWidth">宽度: 0px</div>
+                <div class="panel-title">🤖 算法选择面板 (左侧)</div>
+                
+                <div class="algorithm-grid">
+                    <div class="algorithm-card">
+                        <div class="algorithm-name">逻辑回归</div>
+                    </div>
+                    <div class="algorithm-card">
+                        <div class="algorithm-name">SVM</div>
+                    </div>
+                    <div class="algorithm-card">
+                        <div class="algorithm-name">KNN</div>
+                    </div>
+                    <div class="algorithm-card">
+                        <div class="algorithm-name">决策树</div>
+                    </div>
+                    <div class="algorithm-card">
+                        <div class="algorithm-name">随机森林</div>
+                    </div>
+                    <div class="algorithm-card">
+                        <div class="algorithm-name">K-Means</div>
+                    </div>
+                    <div class="algorithm-card">
+                        <div class="algorithm-name">PCA</div>
+                    </div>
+                    <div class="algorithm-card">
+                        <div class="algorithm-name">Q-Learning</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧面板 -->
+            <div class="right-panel">
+                <div class="measurement" id="rightWidth">宽度: 0px</div>
+                <div class="panel-title">⚙️ 参数调整面板 (右侧)</div>
+                
+                <div class="parameter-group">
+                    <div class="parameter-label">最大迭代次数</div>
+                    <div class="parameter-controls">
+                        <input type="number" class="parameter-input" value="1000" />
+                        <input type="range" class="range-slider" min="100" max="10000" value="1000" />
+                        <div class="range-value">1000</div>
+                    </div>
+                </div>
+                
+                <div class="parameter-group">
+                    <div class="parameter-label">学习率</div>
+                    <div class="parameter-controls">
+                        <input type="number" class="parameter-input" value="0.01" step="0.001" />
+                        <input type="range" class="range-slider" min="0.001" max="0.1" step="0.001" value="0.01" />
+                        <div class="range-value">0.01</div>
+                    </div>
+                </div>
+                
+                <div class="parameter-group">
+                    <div class="parameter-label">正则化参数</div>
+                    <div class="parameter-controls">
+                        <input type="number" class="parameter-input" value="1.0" step="0.1" />
+                        <input type="range" class="range-slider" min="0.01" max="100" step="0.1" value="1.0" />
+                        <div class="range-value">1.0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateMeasurements() {
+            const leftPanel = document.querySelector('.left-panel');
+            const rightPanel = document.querySelector('.right-panel');
+            const leftWidth = document.getElementById('leftWidth');
+            const rightWidth = document.getElementById('rightWidth');
+            
+            const leftWidthValue = leftPanel.offsetWidth;
+            const rightWidthValue = rightPanel.offsetWidth;
+            
+            leftWidth.textContent = `宽度: ${leftWidthValue}px`;
+            rightWidth.textContent = `宽度: ${rightWidthValue}px`;
+            
+            // 检查是否相等
+            const difference = Math.abs(leftWidthValue - rightWidthValue);
+            if (difference <= 2) {
+                leftWidth.style.background = 'rgba(40, 167, 69, 0.8)';
+                rightWidth.style.background = 'rgba(40, 167, 69, 0.8)';
+            } else {
+                leftWidth.style.background = 'rgba(220, 53, 69, 0.8)';
+                rightWidth.style.background = 'rgba(220, 53, 69, 0.8)';
+            }
+        }
+        
+        // 初始测量
+        window.addEventListener('load', updateMeasurements);
+        
+        // 窗口大小改变时重新测量
+        window.addEventListener('resize', updateMeasurements);
+        
+        // 每秒更新一次测量
+        setInterval(updateMeasurements, 1000);
+    </script>
+</body>
+</html>

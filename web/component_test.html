@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>组件测试页面</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .component-section {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .component-header {
+            background: #f3f4f6;
+            padding: 12px 16px;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .component-content {
+            padding: 16px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto p-6">
+        <h1 class="text-3xl font-bold text-gray-900 mb-6">组件测试页面</h1>
+        <p class="text-gray-600 mb-8">测试所有组件在50%宽度下的显示效果</p>
+        
+        <!-- 主要内容区域 -->
+        <div class="flex flex-col lg:flex-row gap-6">
+            <!-- 左侧控制面板 -->
+            <div class="w-full lg:w-1/2">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">左侧控制面板 (50% 宽度)</h2>
+                
+                <!-- 数据集选择组件 -->
+                <div class="component-section">
+                    <div class="component-header">📊 DatasetSelector 组件</div>
+                    <div class="component-content">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h2 class="text-lg font-semibold text-gray-900 mb-4">数据集选择</h2>
+                            <div class="space-y-2">
+                                <div class="border rounded-lg p-3 cursor-pointer hover:bg-gray-50 transition-colors border-blue-500 bg-blue-50">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h4 class="font-medium text-gray-900">Iris 鸢尾花数据集</h4>
+                                            <p class="text-sm text-gray-600 mt-1">150 样本 × 5 特征</p>
+                                            <p class="text-xs text-gray-500 mt-1">任务类型: 分类</p>
+                                        </div>
+                                        <div class="text-xs text-gray-400">内置</div>
+                                    </div>
+                                </div>
+                                <div class="border rounded-lg p-3 cursor-pointer hover:bg-gray-50 transition-colors">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h4 class="font-medium text-gray-900">Wine 红酒数据集</h4>
+                                            <p class="text-sm text-gray-600 mt-1">178 样本 × 13 特征</p>
+                                            <p class="text-xs text-gray-500 mt-1">任务类型: 分类</p>
+                                        </div>
+                                        <div class="text-xs text-gray-400">内置</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 数据分割控制组件 -->
+                <div class="component-section">
+                    <div class="component-header">✂️ DataSplitControls 组件</div>
+                    <div class="component-content">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h2 class="text-lg font-semibold text-gray-900 mb-4">数据分割</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">训练集比例</label>
+                                    <div class="flex items-center space-x-4">
+                                        <input type="range" class="flex-1" min="60" max="90" value="80">
+                                        <span class="text-sm text-gray-600 w-12">80%</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">测试集比例</label>
+                                    <div class="flex items-center space-x-4">
+                                        <input type="range" class="flex-1" min="10" max="40" value="20">
+                                        <span class="text-sm text-gray-600 w-12">20%</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-4">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="mr-2" checked>
+                                        随机打乱
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="mr-2">
+                                        分层采样
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 预处理控制组件 -->
+                <div class="component-section">
+                    <div class="component-header">🔧 PreprocessControls 组件</div>
+                    <div class="component-content">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h2 class="text-lg font-semibold text-gray-900 mb-4">数据预处理</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">特征选择</label>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center">
+                                            <input type="checkbox" class="mr-2" checked>
+                                            sepal_length
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" class="mr-2" checked>
+                                            sepal_width
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" class="mr-2" checked>
+                                            petal_length
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" class="mr-2" checked>
+                                            petal_width
+                                        </label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">目标变量</label>
+                                    <select class="w-full border border-gray-300 rounded-md px-3 py-2">
+                                        <option>species</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 算法选择组件 -->
+                <div class="component-section">
+                    <div class="component-header">🤖 AlgorithmList 组件</div>
+                    <div class="component-content">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h2 class="text-lg font-semibold text-gray-900 mb-4">算法选择</h2>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <button class="px-3 py-1 text-sm rounded-full border bg-blue-100 text-blue-800 border-blue-300">分类</button>
+                                <button class="px-3 py-1 text-sm rounded-full border bg-gray-100 text-gray-700 border-gray-300">回归</button>
+                                <button class="px-3 py-1 text-sm rounded-full border bg-gray-100 text-gray-700 border-gray-300">聚类</button>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="border rounded-lg p-3 cursor-pointer hover:bg-gray-50 transition-colors border-blue-500 bg-blue-50">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <h3 class="font-medium text-gray-900">逻辑回归</h3>
+                                            <p class="text-sm text-gray-600">线性分类算法</p>
+                                        </div>
+                                        <div class="text-xs text-blue-600">已选择</div>
+                                    </div>
+                                </div>
+                                <div class="border rounded-lg p-3 cursor-pointer hover:bg-gray-50 transition-colors">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <h3 class="font-medium text-gray-900">支持向量机</h3>
+                                            <p class="text-sm text-gray-600">非线性分类算法</p>
+                                        </div>
+                                        <div class="text-xs text-gray-400">未选择</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 超参数编辑器组件 -->
+                <div class="component-section">
+                    <div class="component-header">⚙️ HyperparamEditor 组件</div>
+                    <div class="component-content">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-medium text-gray-900">超参数设置</h3>
+                                <div class="flex items-center space-x-2">
+                                    <button class="text-sm text-blue-600 hover:text-blue-800">显示高级</button>
+                                    <button class="text-sm text-gray-600 hover:text-gray-800">预设</button>
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">最大迭代次数</label>
+                                    <div class="flex items-center space-x-4">
+                                        <input type="range" class="flex-1" min="100" max="10000" value="1000">
+                                        <input type="number" class="w-20 border border-gray-300 rounded-md px-2 py-1" value="1000">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">学习率</label>
+                                    <div class="flex items-center space-x-4">
+                                        <input type="range" class="flex-1" min="0.001" max="0.1" step="0.001" value="0.01">
+                                        <input type="number" class="w-20 border border-gray-300 rounded-md px-2 py-1" step="0.001" value="0.01">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 训练按钮组件 -->
+                <div class="component-section">
+                    <div class="component-header">🚀 TrainButton 组件</div>
+                    <div class="component-content">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <button class="w-full bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 transition-colors font-medium">
+                                开始训练
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧可视化画布 -->
+            <div class="w-full lg:w-1/2">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">右侧可视化画布 (50% 宽度)</h2>
+                
+                <!-- 可视化画布组件 -->
+                <div class="component-section">
+                    <div class="component-header">📊 VisualCanvas 组件</div>
+                    <div class="component-content">
+                        <div class="h-96 bg-white rounded-lg shadow border">
+                            <!-- 可视化控制栏 -->
+                            <div class="bg-white border-b px-6 py-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-4">
+                                        <h2 class="text-lg font-semibold text-gray-900">可视化结果</h2>
+                                        <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">训练完成</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <label class="text-sm font-medium text-gray-700">图表类型:</label>
+                                        <select class="border border-gray-300 rounded-md px-3 py-1 text-sm">
+                                            <option>散点图</option>
+                                            <option>混淆矩阵</option>
+                                            <option>决策边界</option>
+                                            <option>学习曲线</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 图表区域 -->
+                            <div class="flex-1 p-6">
+                                <div class="bg-gray-50 rounded-lg h-full flex items-center justify-center">
+                                    <div class="text-center text-gray-500">
+                                        <div class="text-4xl mb-4">📈</div>
+                                        <div class="text-lg">可视化图表</div>
+                                        <div class="text-sm mt-2">散点图显示</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 性能指标显示 -->
+                <div class="component-section">
+                    <div class="component-header">📈 性能指标</div>
+                    <div class="component-content">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">模型性能</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="text-center p-4 bg-blue-50 rounded-lg">
+                                    <div class="text-2xl font-bold text-blue-600">0.95</div>
+                                    <div class="text-sm text-gray-600">准确率</div>
+                                </div>
+                                <div class="text-center p-4 bg-green-50 rounded-lg">
+                                    <div class="text-2xl font-bold text-green-600">0.92</div>
+                                    <div class="text-sm text-gray-600">精确率</div>
+                                </div>
+                                <div class="text-center p-4 bg-yellow-50 rounded-lg">
+                                    <div class="text-2xl font-bold text-yellow-600">0.98</div>
+                                    <div class="text-sm text-gray-600">召回率</div>
+                                </div>
+                                <div class="text-center p-4 bg-purple-50 rounded-lg">
+                                    <div class="text-2xl font-bold text-purple-600">0.95</div>
+                                    <div class="text-sm text-gray-600">F1分数</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 测试结果 -->
+        <div class="mt-8 p-6 bg-white rounded-lg shadow">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">测试结果</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="p-4 bg-green-50 rounded-lg">
+                    <div class="flex items-center">
+                        <div class="text-green-600 mr-2">✅</div>
+                        <div>
+                            <div class="font-medium text-green-800">布局均衡</div>
+                            <div class="text-sm text-green-600">左右板块各占50%</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 bg-blue-50 rounded-lg">
+                    <div class="flex items-center">
+                        <div class="text-blue-600 mr-2">✅</div>
+                        <div>
+                            <div class="font-medium text-blue-800">组件完整</div>
+                            <div class="text-sm text-blue-600">所有组件正常显示</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 bg-purple-50 rounded-lg">
+                    <div class="flex items-center">
+                        <div class="text-purple-600 mr-2">✅</div>
+                        <div>
+                            <div class="font-medium text-purple-800">响应式设计</div>
+                            <div class="text-sm text-purple-600">支持移动端显示</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

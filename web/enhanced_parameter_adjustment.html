@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>增强版算法参数调整界面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header .subtitle {
+            font-size: 1.2em;
+            color: #666;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .algorithm-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .parameter-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .panel-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .icon {
+            font-size: 1.2em;
+            display: inline-block;
+        }
+        
+        .algorithm-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .algorithm-card {
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8ecff 100%);
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .algorithm-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .algorithm-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+        }
+        
+        .algorithm-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .algorithm-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e8ff 100%);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .algorithm-card.selected::before {
+            transform: scaleX(1);
+        }
+        
+        .algorithm-name {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        
+        .algorithm-description {
+            color: #666;
+            font-size: 0.8em;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+        
+        .algorithm-type {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .type-supervised {
+            background: #e8f5e8;
+            color: #2d5a2d;
+        }
+        
+        .type-unsupervised {
+            background: #f0e8ff;
+            color: #5a2d8a;
+        }
+        
+        .type-reinforcement {
+            background: #fff0e8;
+            color: #8a5a2d;
+        }
+        
+        .parameter-section {
+            margin-bottom: 25px;
+        }
+        
+        .parameter-group {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .parameter-label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 1.1em;
+        }
+        
+        .parameter-help {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        
+        .parameter-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .parameter-input {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .parameter-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .parameter-range {
+            flex: 2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .range-slider {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+        
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .range-value {
+            min-width: 80px;
+            text-align: center;
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .select-container {
+            position: relative;
+            flex: 1;
+        }
+        
+        .select-options {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .select-options:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .boolean-toggle {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background-color: #e2e8f0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-switch.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(30px);
+        }
+        
+        .toggle-label {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .parameter-preview {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e8ecff 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .preview-title {
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.1em;
+        }
+        
+        .preview-json {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #555;
+            white-space: pre-wrap;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #6c757d;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+            border-color: #dee2e6;
+        }
+        
+        .validation-message {
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .validation-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .validation-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .validation-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .parameter-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .stat-value {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 2px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .algorithm-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .parameter-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 1200px) and (min-width: 769px) {
+            .algorithm-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 增强版算法参数调整界面</h1>
+            <div class="subtitle">选择算法并调整参数，实时预览和验证参数配置</div>
+        </div>
+        
+        <div class="main-content">
+            <!-- 算法选择面板 -->
+            <div class="algorithm-panel">
+                <div class="panel-title">
+                    <span class="icon">🤖</span>
+                    选择算法
+                </div>
+                
+                <div class="algorithm-grid">
+                    <div class="algorithm-card" onclick="selectAlgorithm('logistic_regression')">
+                        <div class="algorithm-name">逻辑回归</div>
+                        <div class="algorithm-description">手写逻辑回归算法，使用梯度下降训练</div>
+                        <span class="algorithm-type type-supervised">监督学习</span>
+                    </div>
+                    
+                    <div class="algorithm-card" onclick="selectAlgorithm('svm')">
+                        <div class="algorithm-name">支持向量机</div>
+                        <div class="algorithm-description">手写SVM算法，使用感知机实现</div>
+                        <span class="algorithm-type type-supervised">监督学习</span>
+                    </div>
+                    
+                    <div class="algorithm-card" onclick="selectAlgorithm('knn')">
+                        <div class="algorithm-name">K近邻</div>
+                        <div class="algorithm-description">手写KNN算法，使用欧几里得距离</div>
+                        <span class="algorithm-type type-supervised">监督学习</span>
+                    </div>
+                    
+                    <div class="algorithm-card" onclick="selectAlgorithm('decision_tree')">
+                        <div class="algorithm-name">决策树</div>
+                        <div class="algorithm-description">手写决策树算法，使用基尼不纯度</div>
+                        <span class="algorithm-type type-supervised">监督学习</span>
+                    </div>
+                    
+                    <div class="algorithm-card" onclick="selectAlgorithm('random_forest')">
+                        <div class="algorithm-name">随机森林</div>
+                        <div class="algorithm-description">手写随机森林算法，集成多个决策树</div>
+                        <span class="algorithm-type type-supervised">监督学习</span>
+                    </div>
+                    
+                    <div class="algorithm-card" onclick="selectAlgorithm('kmeans')">
+                        <div class="algorithm-name">K-Means聚类</div>
+                        <div class="algorithm-description">手写K-Means算法，使用欧几里得距离</div>
+                        <span class="algorithm-type type-unsupervised">无监督学习</span>
+                    </div>
+                    
+                    <div class="algorithm-card" onclick="selectAlgorithm('pca')">
+                        <div class="algorithm-name">主成分分析</div>
+                        <div class="algorithm-description">手写PCA算法，使用特征值分解</div>
+                        <span class="algorithm-type type-unsupervised">无监督学习</span>
+                    </div>
+                    
+                    <div class="algorithm-card" onclick="selectAlgorithm('q_learning')">
+                        <div class="algorithm-name">Q-Learning</div>
+                        <div class="algorithm-description">手写Q-Learning算法，使用epsilon-greedy策略</div>
+                        <span class="algorithm-type type-reinforcement">强化学习</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 参数调整面板 -->
+            <div class="parameter-panel">
+                <div class="panel-title">
+                    <span class="icon">⚙️</span>
+                    参数配置
+                </div>
+                
+                <div id="parameterControls">
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <div style="font-size: 3em; margin-bottom: 20px;">🎯</div>
+                        <div>请先选择一个算法</div>
+                    </div>
+                </div>
+                
+                <div class="parameter-preview" id="parameterPreview" style="display: none;">
+                    <div class="preview-title">📋 参数预览</div>
+                    <div class="preview-json" id="parameterPreviewContent">{}</div>
+                </div>
+                
+                <div class="action-buttons" id="actionButtons" style="display: none;">
+                    <button class="btn btn-primary" onclick="trainWithParameters()">
+                        <span class="icon">🚀</span>
+                        开始训练
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetParameters()">
+                        <span class="icon">🔄</span>
+                        重置参数
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 算法配置数据
+        const algorithmConfigs = {
+            'logistic_regression': {
+                name: '逻辑回归',
+                type: 'supervised',
+                parameters: {
+                    'max_iter': {
+                        type: 'int',
+                        default: 1000,
+                        min: 100,
+                        max: 10000,
+                        step: 100,
+                        description: '最大迭代次数',
+                        help: '控制训练的最大轮数，值越大训练时间越长但可能效果更好'
+                    },
+                    'learning_rate': {
+                        type: 'float',
+                        default: 0.01,
+                        min: 0.001,
+                        max: 0.1,
+                        step: 0.001,
+                        description: '学习率',
+                        help: '控制每次参数更新的步长，值越大收敛越快但可能不稳定'
+                    }
+                }
+            },
+            'svm': {
+                name: '支持向量机',
+                type: 'supervised',
+                parameters: {
+                    'C': {
+                        type: 'float',
+                        default: 1.0,
+                        min: 0.01,
+                        max: 100.0,
+                        step: 0.1,
+                        description: '正则化参数',
+                        help: '控制模型复杂度，值越大对误分类惩罚越重'
+                    },
+                    'kernel': {
+                        type: 'select',
+                        default: 'linear',
+                        options: [
+                            {value: 'linear', label: '线性核'},
+                            {value: 'rbf', label: '径向基核'}
+                        ],
+                        description: '核函数类型',
+                        help: '选择不同的核函数来映射数据到高维空间'
+                    }
+                }
+            },
+            'knn': {
+                name: 'K近邻',
+                type: 'supervised',
+                parameters: {
+                    'n_neighbors': {
+                        type: 'int',
+                        default: 5,
+                        min: 1,
+                        max: 50,
+                        step: 1,
+                        description: '邻居数量',
+                        help: '用于预测的最近邻居数量，值越小模型越复杂'
+                    }
+                }
+            },
+            'decision_tree': {
+                name: '决策树',
+                type: 'supervised',
+                parameters: {
+                    'max_depth': {
+                        type: 'int',
+                        default: 10,
+                        min: 1,
+                        max: 50,
+                        step: 1,
+                        description: '最大深度',
+                        help: '树的最大深度，值越小模型越简单'
+                    },
+                    'min_samples_split': {
+                        type: 'int',
+                        default: 2,
+                        min: 2,
+                        max: 100,
+                        step: 1,
+                        description: '最小分割样本数',
+                        help: '内部节点分割所需的最小样本数，值越大模型越简单'
+                    }
+                }
+            },
+            'random_forest': {
+                name: '随机森林',
+                type: 'supervised',
+                parameters: {
+                    'n_estimators': {
+                        type: 'int',
+                        default: 100,
+                        min: 10,
+                        max: 1000,
+                        step: 10,
+                        description: '树的数量',
+                        help: '随机森林中决策树的数量，值越大模型越稳定但训练时间越长'
+                    },
+                    'max_depth': {
+                        type: 'int',
+                        default: 10,
+                        min: 1,
+                        max: 50,
+                        step: 1,
+                        description: '最大深度',
+                        help: '每棵树的最大深度，值越小模型越简单'
+                    }
+                }
+            },
+            'kmeans': {
+                name: 'K-Means聚类',
+                type: 'unsupervised',
+                parameters: {
+                    'n_clusters': {
+                        type: 'int',
+                        default: 3,
+                        min: 2,
+                        max: 20,
+                        step: 1,
+                        description: '聚类数量',
+                        help: '要发现的聚类中心数量，需要根据数据特点选择'
+                    },
+                    'max_iter': {
+                        type: 'int',
+                        default: 300,
+                        min: 10,
+                        max: 1000,
+                        step: 10,
+                        description: '最大迭代次数',
+                        help: 'K-Means算法的最大迭代次数，值越大收敛越好但时间越长'
+                    }
+                }
+            },
+            'pca': {
+                name: '主成分分析',
+                type: 'unsupervised',
+                parameters: {
+                    'n_components': {
+                        type: 'int',
+                        default: 2,
+                        min: 1,
+                        max: 10,
+                        step: 1,
+                        description: '主成分数量',
+                        help: '降维后的特征数量，通常选择能解释大部分方差的数量'
+                    }
+                }
+            },
+            'q_learning': {
+                name: 'Q-Learning',
+                type: 'reinforcement',
+                parameters: {
+                    'learning_rate': {
+                        type: 'float',
+                        default: 0.1,
+                        min: 0.01,
+                        max: 1.0,
+                        step: 0.01,
+                        description: '学习率',
+                        help: 'Q值更新的学习率，值越大学习越快但可能不稳定'
+                    },
+                    'discount_factor': {
+                        type: 'float',
+                        default: 0.9,
+                        min: 0.1,
+                        max: 1.0,
+                        step: 0.1,
+                        description: '折扣因子',
+                        help: '对未来奖励的折扣程度，值越大越重视长期奖励'
+                    },
+                    'epsilon': {
+                        type: 'float',
+                        default: 0.1,
+                        min: 0.01,
+                        max: 1.0,
+                        step: 0.01,
+                        description: '探索率',
+                        help: '随机探索的概率，值越大探索越多但可能影响收敛'
+                    }
+                }
+            }
+        };
+        
+        let currentAlgorithm = null;
+        let currentParameters = {};
+        let parameterValidation = {};
+        
+        function selectAlgorithm(algorithmId) {
+            // 更新选中状态
+            document.querySelectorAll('.algorithm-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            // 设置当前算法
+            currentAlgorithm = algorithmId;
+            currentParameters = {};
+            parameterValidation = {};
+            
+            // 显示参数配置区域
+            generateParameterControls(algorithmId);
+        }
+        
+        function generateParameterControls(algorithmId) {
+            const config = algorithmConfigs[algorithmId];
+            const container = document.getElementById('parameterControls');
+            container.innerHTML = '';
+            
+            // 添加算法信息
+            const algorithmInfo = document.createElement('div');
+            algorithmInfo.className = 'parameter-group';
+            algorithmInfo.innerHTML = `
+                <div class="parameter-label">算法信息</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px;">
+                    <div>
+                        <strong>算法名称:</strong> ${config.name}
+                    </div>
+                    <div>
+                        <strong>算法类型:</strong> ${getTypeLabel(config.type)}
+                    </div>
+                </div>
+            `;
+            container.appendChild(algorithmInfo);
+            
+            // 生成参数控件
+            Object.entries(config.parameters).forEach(([paramName, paramConfig]) => {
+                const group = document.createElement('div');
+                group.className = 'parameter-group';
+                
+                // 参数标签
+                const label = document.createElement('div');
+                label.className = 'parameter-label';
+                label.textContent = paramConfig.description;
+                group.appendChild(label);
+                
+                // 参数帮助
+                const help = document.createElement('div');
+                help.className = 'parameter-help';
+                help.textContent = paramConfig.help;
+                group.appendChild(help);
+                
+                // 参数控件
+                const control = createParameterControl(paramName, paramConfig);
+                group.appendChild(control);
+                
+                // 验证消息容器
+                const validationContainer = document.createElement('div');
+                validationContainer.id = `validation-${paramName}`;
+                group.appendChild(validationContainer);
+                
+                container.appendChild(group);
+            });
+            
+            // 显示预览和按钮
+            document.getElementById('parameterPreview').style.display = 'block';
+            document.getElementById('actionButtons').style.display = 'flex';
+            
+            // 初始化参数预览
+            updateParameterPreview();
+        }
+        
+        function createParameterControl(paramName, paramConfig) {
+            const container = document.createElement('div');
+            container.className = 'parameter-controls';
+            
+            if (paramConfig.type === 'int' || paramConfig.type === 'float') {
+                // 数字输入控件
+                const inputContainer = document.createElement('div');
+                inputContainer.style.display = 'flex';
+                inputContainer.style.alignItems = 'center';
+                inputContainer.style.gap = '15px';
+                inputContainer.style.flexWrap = 'wrap';
+                
+                // 输入框
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.className = 'parameter-input';
+                input.min = paramConfig.min;
+                input.max = paramConfig.max;
+                input.step = paramConfig.step;
+                input.value = paramConfig.default;
+                input.style.flex = '1';
+                input.style.minWidth = '120px';
+                input.oninput = function() {
+                    const value = paramConfig.type === 'int' ? parseInt(this.value) : parseFloat(this.value);
+                    validateParameter(paramName, value, paramConfig);
+                    currentParameters[paramName] = value;
+                    updateParameterPreview();
+                };
+                
+                // 滑块
+                const sliderContainer = document.createElement('div');
+                sliderContainer.className = 'parameter-range';
+                sliderContainer.style.flex = '2';
+                
+                const slider = document.createElement('input');
+                slider.type = 'range';
+                slider.className = 'range-slider';
+                slider.min = paramConfig.min;
+                slider.max = paramConfig.max;
+                slider.step = paramConfig.step;
+                slider.value = paramConfig.default;
+                slider.oninput = function() {
+                    const value = paramConfig.type === 'int' ? parseInt(this.value) : parseFloat(this.value);
+                    input.value = value;
+                    validateParameter(paramName, value, paramConfig);
+                    currentParameters[paramName] = value;
+                    updateParameterPreview();
+                };
+                
+                const valueDisplay = document.createElement('div');
+                valueDisplay.className = 'range-value';
+                valueDisplay.textContent = paramConfig.default;
+                
+                const rangeLabels = document.createElement('div');
+                rangeLabels.className = 'range-labels';
+                rangeLabels.innerHTML = `
+                    <span>${paramConfig.min}</span>
+                    <span>${paramConfig.max}</span>
+                `;
+                
+                sliderContainer.appendChild(slider);
+                sliderContainer.appendChild(valueDisplay);
+                sliderContainer.appendChild(rangeLabels);
+                
+                // 同步滑块和输入框
+                input.oninput = function() {
+                    const value = paramConfig.type === 'int' ? parseInt(this.value) : parseFloat(this.value);
+                    slider.value = value;
+                    valueDisplay.textContent = value;
+                    validateParameter(paramName, value, paramConfig);
+                    currentParameters[paramName] = value;
+                    updateParameterPreview();
+                };
+                
+                slider.oninput = function() {
+                    const value = paramConfig.type === 'int' ? parseInt(this.value) : parseFloat(this.value);
+                    input.value = value;
+                    valueDisplay.textContent = value;
+                    validateParameter(paramName, value, paramConfig);
+                    currentParameters[paramName] = value;
+                    updateParameterPreview();
+                };
+                
+                inputContainer.appendChild(input);
+                inputContainer.appendChild(sliderContainer);
+                container.appendChild(inputContainer);
+                
+                // 初始化参数值
+                currentParameters[paramName] = paramConfig.type === 'int' ? parseInt(paramConfig.default) : parseFloat(paramConfig.default);
+                
+            } else if (paramConfig.type === 'select') {
+                // 选择控件
+                const selectContainer = document.createElement('div');
+                selectContainer.className = 'select-container';
+                
+                const select = document.createElement('select');
+                select.className = 'select-options';
+                select.onchange = function() {
+                    currentParameters[paramName] = this.value;
+                    validateParameter(paramName, this.value, paramConfig);
+                    updateParameterPreview();
+                };
+                
+                paramConfig.options.forEach(option => {
+                    const optionElement = document.createElement('option');
+                    optionElement.value = option.value;
+                    optionElement.textContent = option.label;
+                    if (option.value === paramConfig.default) {
+                        optionElement.selected = true;
+                    }
+                    select.appendChild(optionElement);
+                });
+                
+                selectContainer.appendChild(select);
+                container.appendChild(selectContainer);
+                
+                // 初始化参数值
+                currentParameters[paramName] = paramConfig.default;
+                
+            } else if (paramConfig.type === 'boolean') {
+                // 布尔开关
+                const toggleContainer = document.createElement('div');
+                toggleContainer.className = 'boolean-toggle';
+                
+                const toggle = document.createElement('div');
+                toggle.className = 'toggle-switch';
+                if (paramConfig.default) {
+                    toggle.classList.add('active');
+                }
+                toggle.onclick = function() {
+                    this.classList.toggle('active');
+                    const value = this.classList.contains('active');
+                    currentParameters[paramName] = value;
+                    validateParameter(paramName, value, paramConfig);
+                    updateParameterPreview();
+                };
+                
+                const toggleSlider = document.createElement('div');
+                toggleSlider.className = 'toggle-slider';
+                toggle.appendChild(toggleSlider);
+                
+                const label = document.createElement('span');
+                label.className = 'toggle-label';
+                label.textContent = paramConfig.default ? '开启' : '关闭';
+                label.onclick = function() {
+                    toggle.click();
+                    this.textContent = toggle.classList.contains('active') ? '开启' : '关闭';
+                };
+                
+                toggleContainer.appendChild(toggle);
+                toggleContainer.appendChild(label);
+                container.appendChild(toggleContainer);
+                
+                // 初始化参数值
+                currentParameters[paramName] = paramConfig.default;
+            }
+            
+            return container;
+        }
+        
+        function validateParameter(paramName, value, paramConfig) {
+            const validationContainer = document.getElementById(`validation-${paramName}`);
+            let isValid = true;
+            let message = '';
+            
+            // 范围验证
+            if (paramConfig.min !== undefined && value < paramConfig.min) {
+                isValid = false;
+                message = `值不能小于 ${paramConfig.min}`;
+            } else if (paramConfig.max !== undefined && value > paramConfig.max) {
+                isValid = false;
+                message = `值不能大于 ${paramConfig.max}`;
+            }
+            
+            // 选择验证
+            if (paramConfig.type === 'select' && paramConfig.options) {
+                const validValues = paramConfig.options.map(opt => opt.value);
+                if (!validValues.includes(value)) {
+                    isValid = false;
+                    message = `无效的选择`;
+                }
+            }
+            
+            // 显示验证结果
+            if (isValid) {
+                validationContainer.innerHTML = `
+                    <div class="validation-message validation-success">
+                        ✅ 参数有效
+                    </div>
+                `;
+            } else {
+                validationContainer.innerHTML = `
+                    <div class="validation-message validation-error">
+                        ❌ ${message}
+                    </div>
+                `;
+            }
+            
+            parameterValidation[paramName] = isValid;
+        }
+        
+        function updateParameterPreview() {
+            const preview = document.getElementById('parameterPreviewContent');
+            const isValid = Object.values(parameterValidation).every(v => v);
+            
+            preview.textContent = JSON.stringify(currentParameters, null, 2);
+            
+            // 更新预览样式
+            const previewContainer = document.getElementById('parameterPreview');
+            if (isValid) {
+                previewContainer.style.borderColor = '#28a745';
+            } else {
+                previewContainer.style.borderColor = '#dc3545';
+            }
+        }
+        
+        function getTypeLabel(type) {
+            const labels = {
+                'supervised': '监督学习',
+                'unsupervised': '无监督学习',
+                'reinforcement': '强化学习'
+            };
+            return labels[type] || type;
+        }
+        
+        function trainWithParameters() {
+            if (!currentAlgorithm) {
+                alert('请先选择一个算法！');
+                return;
+            }
+            
+            const isValid = Object.values(parameterValidation).every(v => v);
+            if (!isValid) {
+                alert('请修正参数错误后再开始训练！');
+                return;
+            }
+            
+            const trainingData = {
+                algorithm: currentAlgorithm,
+                algorithm_name: algorithmConfigs[currentAlgorithm].name,
+                parameters: currentParameters,
+                timestamp: new Date().toISOString()
+            };
+            
+            console.log('开始训练:', trainingData);
+            alert(`开始训练 ${algorithmConfigs[currentAlgorithm].name} 算法！\n参数: ${JSON.stringify(currentParameters, null, 2)}`);
+        }
+        
+        function resetParameters() {
+            if (currentAlgorithm) {
+                generateParameterControls(currentAlgorithm);
+            }
+        }
+    </script>
+</body>
+</html>

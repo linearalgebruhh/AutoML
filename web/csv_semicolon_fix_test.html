@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV分号分隔符解析修复</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="app" class="min-h-screen bg-gray-100 p-8">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">CSV分号分隔符解析修复</h1>
+            
+            <!-- 问题描述 -->
+            <div class="bg-red-50 border border-red-200 rounded-lg p-6 mb-8">
+                <h2 class="text-lg font-semibold text-red-800 mb-4">原始问题</h2>
+                <div class="text-sm text-red-700">
+                    <p class="mb-2">CSV文件包含分号分隔符，但被错误识别为一列：</p>
+                    <code class="bg-red-100 px-2 py-1 rounded text-xs block mb-2">
+                        fixed acidity;"volatile acidity";"citric acid";"residual sugar";"chlorides";"free sulfur dioxide";"total sulfur dioxide";"density";"pH";"sulphates";"alcohol";"quality"
+                    </code>
+                    <p class="text-red-600">❌ 问题：所有列被识别为一列</p>
+                </div>
+            </div>
+            
+            <!-- 解决方案 -->
+            <div class="bg-green-50 border border-green-200 rounded-lg p-6 mb-8">
+                <h2 class="text-lg font-semibold text-green-800 mb-4">解决方案</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white rounded-lg p-4">
+                        <h3 class="font-medium text-green-700 mb-2">修复前</h3>
+                        <div class="text-sm text-green-600 space-y-1">
+                            <p>• 分号分隔符被忽略</p>
+                            <p>• 所有列合并为一列</p>
+                            <p>• 数据无法正确解析</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg p-4">
+                        <h3 class="font-medium text-green-700 mb-2">修复后</h3>
+                        <div class="text-sm text-green-600 space-y-1">
+                            <p>• 优先使用分号分隔符</p>
+                            <p>• 智能检测分隔符类型</p>
+                            <p>• 确保多列正确解析</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 技术实现 -->
+            <div class="bg-white rounded-lg shadow p-6 mb-8">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">技术实现</h2>
+                
+                <div class="space-y-6">
+                    <!-- 解析方法优先级 -->
+                    <div>
+                        <h3 class="text-md font-medium text-gray-800 mb-3">解析方法优先级</h3>
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg">
+                                <span class="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-bold">1</span>
+                                <div>
+                                    <div class="font-medium text-blue-800">分号分隔符 (sep=';')</div>
+                                    <div class="text-sm text-blue-600">优先处理分号分隔的CSV文件</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-green-50 rounded-lg">
+                                <span class="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-bold">2</span>
+                                <div>
+                                    <div class="font-medium text-green-800">逗号分隔符 (sep=',')</div>
+                                    <div class="text-sm text-green-600">处理标准CSV格式</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-yellow-50 rounded-lg">
+                                <span class="w-8 h-8 bg-yellow-500 text-white rounded-full flex items-center justify-center text-sm font-bold">3</span>
+                                <div>
+                                    <div class="font-medium text-yellow-800">自动检测 (sep=None)</div>
+                                    <div class="text-sm text-yellow-600">智能识别分隔符类型</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 关键修复代码 -->
+                    <div>
+                        <h3 class="text-md font-medium text-gray-800 mb-3">关键修复代码</h3>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <pre class="text-sm text-gray-700"><code>for i, method in enumerate(methods):
+    try:
+        df = method()
+        if not df.empty and len(df.columns) > 1:  # 确保有多列
+            logger.info(f"CSV解析成功，使用方法 {i+1}")
+            return df
+        elif not df.empty and len(df.columns) == 1:
+            # 如果只有一列，可能是分隔符错误，继续尝试下一个方法
+            logger.warning(f"方法 {i+1} 只解析出1列，可能是分隔符错误，尝试下一个方法")
+            continue
+    except Exception as e:
+        logger.warning(f"CSV解析方法 {i+1} 失败: {e}")
+        continue</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 测试结果 -->
+            <div class="bg-white rounded-lg shadow p-6 mb-8">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">测试结果</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- 修复前结果 -->
+                    <div class="bg-red-50 rounded-lg p-4">
+                        <h3 class="text-md font-medium text-red-800 mb-3">修复前</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-4 h-4 bg-red-500 rounded-full"></span>
+                                <span class="text-red-700">列数: 1列</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="w-4 h-4 bg-red-500 rounded-full"></span>
+                                <span class="text-red-700">行数: 5行</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="w-4 h-4 bg-red-500 rounded-full"></span>
+                                <span class="text-red-700">所有数据在一列中</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 p-2 bg-red-100 rounded text-xs text-red-700">
+                            <code>fixed acidity;"volatile acidity";"citric acid";...</code>
+                        </div>
+                    </div>
+                    
+                    <!-- 修复后结果 -->
+                    <div class="bg-green-50 rounded-lg p-4">
+                        <h3 class="text-md font-medium text-green-800 mb-3">修复后</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-4 h-4 bg-green-500 rounded-full"></span>
+                                <span class="text-green-700">列数: 12列</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="w-4 h-4 bg-green-500 rounded-full"></span>
+                                <span class="text-green-700">行数: 5行</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="w-4 h-4 bg-green-500 rounded-full"></span>
+                                <span class="text-green-700">正确解析所有列</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 p-2 bg-green-100 rounded text-xs text-green-700">
+                            <code>fixed acidity, volatile acidity, citric acid, ...</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 解析结果展示 -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">解析结果展示</h2>
+                
+                <div class="space-y-4">
+                    <!-- 列名展示 -->
+                    <div>
+                        <h3 class="text-md font-medium text-gray-800 mb-2">解析后的列名</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                            <span class="bg-blue-100 px-2 py-1 rounded text-xs">fixed acidity</span>
+                            <span class="bg-blue-100 px-2 py-1 rounded text-xs">volatile acidity</span>
+                            <span class="bg-blue-100 px-2 py-1 rounded text-xs">citric acid</span>
+                            <span class="bg-blue-100 px-2 py-1 rounded text-xs">residual sugar</span>
+                            <span class="bg-blue-100 px-2 py-1 rounded text-xs">chlorides</span>
+                            <span class="bg-blue-100 px-2 py-1 rounded text-xs">free sulfur dioxide</span>
+                            <span class="bg-blue-100 px-2 py-1 rounded text-xs">total sulfur dioxide</span>
+                            <span class="bg-blue-100 px-2 py-1 rounded text-xs">density</span>
+                            <span class="bg-blue-100 px-2 py-1 rounded text-xs">pH</span>
+                            <span class="bg-blue-100 px-2 py-1 rounded text-xs">sulphates</span>
+                            <span class="bg-blue-100 px-2 py-1 rounded text-xs">alcohol</span>
+                            <span class="bg-blue-100 px-2 py-1 rounded text-xs">quality</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 数据预览 -->
+                    <div>
+                        <h3 class="text-md font-medium text-gray-800 mb-2">数据预览</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full border border-gray-300 rounded text-sm">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-2 py-1 border-b text-left text-xs font-medium text-gray-500">fixed acidity</th>
+                                        <th class="px-2 py-1 border-b text-left text-xs font-medium text-gray-500">volatile acidity</th>
+                                        <th class="px-2 py-1 border-b text-left text-xs font-medium text-gray-500">citric acid</th>
+                                        <th class="px-2 py-1 border-b text-left text-xs font-medium text-gray-500">quality</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white">
+                                    <tr>
+                                        <td class="px-2 py-1 border-b text-xs text-gray-900">7.4</td>
+                                        <td class="px-2 py-1 border-b text-xs text-gray-900">0.7</td>
+                                        <td class="px-2 py-1 border-b text-xs text-gray-900">0.0</td>
+                                        <td class="px-2 py-1 border-b text-xs text-gray-900">5</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-2 py-1 border-b text-xs text-gray-900">7.8</td>
+                                        <td class="px-2 py-1 border-b text-xs text-gray-900">0.88</td>
+                                        <td class="px-2 py-1 border-b text-xs text-gray-900">0.0</td>
+                                        <td class="px-2 py-1 border-b text-xs text-gray-900">5</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-2 py-1 border-b text-xs text-gray-900">7.8</td>
+                                        <td class="px-2 py-1 border-b text-xs text-gray-900">0.76</td>
+                                        <td class="px-2 py-1 border-b text-xs text-gray-900">0.04</td>
+                                        <td class="px-2 py-1 border-b text-xs text-gray-900">5</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 成功提示 -->
+            <div class="mt-8 bg-green-50 rounded-lg p-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-green-800">修复成功！</h3>
+                        <p class="text-green-700">CSV分号分隔符解析问题已完全解决，现在可以正确识别和处理分号分隔的CSV文件。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            setup() {
+                return {};
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

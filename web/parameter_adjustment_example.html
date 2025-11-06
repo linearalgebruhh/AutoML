@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>算法参数调整界面示例</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .algorithm-selector {
+            margin-bottom: 30px;
+        }
+        
+        .algorithm-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin: 10px 0;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .algorithm-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        .algorithm-card.selected {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+        
+        .algorithm-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .algorithm-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .parameters-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .parameter-group {
+            margin-bottom: 20px;
+        }
+        
+        .parameter-label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .parameter-help {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .parameter-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .parameter-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+        
+        .parameter-range {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .range-slider {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        .range-value {
+            min-width: 60px;
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .select-options {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+        }
+        
+        .boolean-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background-color: #ccc;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .toggle-switch.active {
+            background-color: #667eea;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+        
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(26px);
+        }
+        
+        .action-buttons {
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+        
+        .parameter-preview {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f4fd;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .preview-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .preview-json {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #666;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 算法参数调整界面</h1>
+            <p>选择算法并调整参数，实时预览参数配置</p>
+        </div>
+        
+        <div class="content">
+            <!-- 算法选择区域 -->
+            <div class="algorithm-selector">
+                <h2>📊 选择算法</h2>
+                
+                <div class="algorithm-card" onclick="selectAlgorithm('logistic_regression')">
+                    <div class="algorithm-name">逻辑回归</div>
+                    <div class="algorithm-description">手写逻辑回归算法，使用梯度下降训练</div>
+                </div>
+                
+                <div class="algorithm-card" onclick="selectAlgorithm('svm')">
+                    <div class="algorithm-name">支持向量机</div>
+                    <div class="algorithm-description">手写SVM算法，使用感知机实现</div>
+                </div>
+                
+                <div class="algorithm-card" onclick="selectAlgorithm('knn')">
+                    <div class="algorithm-name">K近邻</div>
+                    <div class="algorithm-description">手写KNN算法，使用欧几里得距离</div>
+                </div>
+                
+                <div class="algorithm-card" onclick="selectAlgorithm('decision_tree')">
+                    <div class="algorithm-name">决策树</div>
+                    <div class="algorithm-description">手写决策树算法，使用基尼不纯度</div>
+                </div>
+                
+                <div class="algorithm-card" onclick="selectAlgorithm('random_forest')">
+                    <div class="algorithm-name">随机森林</div>
+                    <div class="algorithm-description">手写随机森林算法，集成多个决策树</div>
+                </div>
+                
+                <div class="algorithm-card" onclick="selectAlgorithm('kmeans')">
+                    <div class="algorithm-name">K-Means聚类</div>
+                    <div class="algorithm-description">手写K-Means算法，使用欧几里得距离</div>
+                </div>
+            </div>
+            
+            <!-- 参数调整区域 -->
+            <div class="parameters-section" id="parametersSection" style="display: none;">
+                <h2>⚙️ 参数配置</h2>
+                <div id="parameterControls"></div>
+                
+                <div class="parameter-preview">
+                    <div class="preview-title">📋 参数预览</div>
+                    <div class="preview-json" id="parameterPreview">{}</div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="trainWithParameters()">🚀 开始训练</button>
+                    <button class="btn btn-secondary" onclick="resetParameters()">🔄 重置参数</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 算法配置数据
+        const algorithmConfigs = {
+            'logistic_regression': {
+                name: '逻辑回归',
+                parameters: {
+                    'max_iter': {
+                        type: 'int',
+                        default: 1000,
+                        min: 100,
+                        max: 10000,
+                        step: 100,
+                        description: '最大迭代次数',
+                        help: '控制训练的最大轮数，值越大训练时间越长但可能效果更好'
+                    },
+                    'learning_rate': {
+                        type: 'float',
+                        default: 0.01,
+                        min: 0.001,
+                        max: 0.1,
+                        step: 0.001,
+                        description: '学习率',
+                        help: '控制每次参数更新的步长，值越大收敛越快但可能不稳定'
+                    }
+                }
+            },
+            'svm': {
+                name: '支持向量机',
+                parameters: {
+                    'C': {
+                        type: 'float',
+                        default: 1.0,
+                        min: 0.01,
+                        max: 100.0,
+                        step: 0.1,
+                        description: '正则化参数',
+                        help: '控制模型复杂度，值越大对误分类惩罚越重'
+                    },
+                    'kernel': {
+                        type: 'select',
+                        default: 'linear',
+                        options: [
+                            {value: 'linear', label: '线性核'},
+                            {value: 'rbf', label: '径向基核'}
+                        ],
+                        description: '核函数类型',
+                        help: '选择不同的核函数来映射数据到高维空间'
+                    }
+                }
+            },
+            'knn': {
+                name: 'K近邻',
+                parameters: {
+                    'n_neighbors': {
+                        type: 'int',
+                        default: 5,
+                        min: 1,
+                        max: 50,
+                        step: 1,
+                        description: '邻居数量',
+                        help: '用于预测的最近邻居数量，值越小模型越复杂'
+                    }
+                }
+            },
+            'decision_tree': {
+                name: '决策树',
+                parameters: {
+                    'max_depth': {
+                        type: 'int',
+                        default: 10,
+                        min: 1,
+                        max: 50,
+                        step: 1,
+                        description: '最大深度',
+                        help: '树的最大深度，值越小模型越简单'
+                    },
+                    'min_samples_split': {
+                        type: 'int',
+                        default: 2,
+                        min: 2,
+                        max: 100,
+                        step: 1,
+                        description: '最小分割样本数',
+                        help: '内部节点分割所需的最小样本数，值越大模型越简单'
+                    }
+                }
+            },
+            'random_forest': {
+                name: '随机森林',
+                parameters: {
+                    'n_estimators': {
+                        type: 'int',
+                        default: 100,
+                        min: 10,
+                        max: 1000,
+                        step: 10,
+                        description: '树的数量',
+                        help: '随机森林中决策树的数量，值越大模型越稳定但训练时间越长'
+                    },
+                    'max_depth': {
+                        type: 'int',
+                        default: 10,
+                        min: 1,
+                        max: 50,
+                        step: 1,
+                        description: '最大深度',
+                        help: '每棵树的最大深度，值越小模型越简单'
+                    }
+                }
+            },
+            'kmeans': {
+                name: 'K-Means聚类',
+                parameters: {
+                    'n_clusters': {
+                        type: 'int',
+                        default: 3,
+                        min: 2,
+                        max: 20,
+                        step: 1,
+                        description: '聚类数量',
+                        help: '要发现的聚类中心数量，需要根据数据特点选择'
+                    },
+                    'max_iter': {
+                        type: 'int',
+                        default: 300,
+                        min: 10,
+                        max: 1000,
+                        step: 10,
+                        description: '最大迭代次数',
+                        help: 'K-Means算法的最大迭代次数，值越大收敛越好但时间越长'
+                    }
+                }
+            }
+        };
+        
+        let currentAlgorithm = null;
+        let currentParameters = {};
+        
+        function selectAlgorithm(algorithmId) {
+            // 更新选中状态
+            document.querySelectorAll('.algorithm-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            // 设置当前算法
+            currentAlgorithm = algorithmId;
+            currentParameters = {};
+            
+            // 显示参数配置区域
+            document.getElementById('parametersSection').style.display = 'block';
+            
+            // 生成参数控件
+            generateParameterControls(algorithmId);
+        }
+        
+        function generateParameterControls(algorithmId) {
+            const config = algorithmConfigs[algorithmId];
+            const container = document.getElementById('parameterControls');
+            container.innerHTML = '';
+            
+            Object.entries(config.parameters).forEach(([paramName, paramConfig]) => {
+                const group = document.createElement('div');
+                group.className = 'parameter-group';
+                
+                // 参数标签
+                const label = document.createElement('label');
+                label.className = 'parameter-label';
+                label.textContent = paramConfig.description;
+                group.appendChild(label);
+                
+                // 参数帮助
+                const help = document.createElement('div');
+                help.className = 'parameter-help';
+                help.textContent = paramConfig.help;
+                group.appendChild(help);
+                
+                // 参数控件
+                const control = createParameterControl(paramName, paramConfig);
+                group.appendChild(control);
+                
+                container.appendChild(group);
+            });
+            
+            // 初始化参数预览
+            updateParameterPreview();
+        }
+        
+        function createParameterControl(paramName, paramConfig) {
+            const container = document.createElement('div');
+            
+            if (paramConfig.type === 'int' || paramConfig.type === 'float') {
+                // 数字输入控件
+                const inputContainer = document.createElement('div');
+                inputContainer.className = 'parameter-range';
+                
+                const slider = document.createElement('input');
+                slider.type = 'range';
+                slider.className = 'range-slider';
+                slider.min = paramConfig.min;
+                slider.max = paramConfig.max;
+                slider.step = paramConfig.step;
+                slider.value = paramConfig.default;
+                slider.oninput = function() {
+                    const value = paramConfig.type === 'int' ? parseInt(this.value) : parseFloat(this.value);
+                    valueDisplay.textContent = value;
+                    currentParameters[paramName] = value;
+                    updateParameterPreview();
+                };
+                
+                const valueDisplay = document.createElement('div');
+                valueDisplay.className = 'range-value';
+                valueDisplay.textContent = paramConfig.default;
+                
+                inputContainer.appendChild(slider);
+                inputContainer.appendChild(valueDisplay);
+                container.appendChild(inputContainer);
+                
+                // 初始化参数值
+                currentParameters[paramName] = paramConfig.type === 'int' ? parseInt(paramConfig.default) : parseFloat(paramConfig.default);
+                
+            } else if (paramConfig.type === 'select') {
+                // 选择控件
+                const select = document.createElement('select');
+                select.className = 'select-options';
+                select.onchange = function() {
+                    currentParameters[paramName] = this.value;
+                    updateParameterPreview();
+                };
+                
+                paramConfig.options.forEach(option => {
+                    const optionElement = document.createElement('option');
+                    optionElement.value = option.value;
+                    optionElement.textContent = option.label;
+                    if (option.value === paramConfig.default) {
+                        optionElement.selected = true;
+                    }
+                    select.appendChild(optionElement);
+                });
+                
+                container.appendChild(select);
+                
+                // 初始化参数值
+                currentParameters[paramName] = paramConfig.default;
+                
+            } else if (paramConfig.type === 'boolean') {
+                // 布尔开关
+                const toggleContainer = document.createElement('div');
+                toggleContainer.className = 'boolean-toggle';
+                
+                const toggle = document.createElement('div');
+                toggle.className = 'toggle-switch';
+                if (paramConfig.default) {
+                    toggle.classList.add('active');
+                }
+                toggle.onclick = function() {
+                    this.classList.toggle('active');
+                    const value = this.classList.contains('active');
+                    currentParameters[paramName] = value;
+                    updateParameterPreview();
+                };
+                
+                const toggleSlider = document.createElement('div');
+                toggleSlider.className = 'toggle-slider';
+                toggle.appendChild(toggleSlider);
+                
+                const label = document.createElement('span');
+                label.textContent = paramConfig.default ? '开启' : '关闭';
+                label.onclick = function() {
+                    toggle.click();
+                    this.textContent = toggle.classList.contains('active') ? '开启' : '关闭';
+                };
+                
+                toggleContainer.appendChild(toggle);
+                toggleContainer.appendChild(label);
+                container.appendChild(toggleContainer);
+                
+                // 初始化参数值
+                currentParameters[paramName] = paramConfig.default;
+            }
+            
+            return container;
+        }
+        
+        function updateParameterPreview() {
+            const preview = document.getElementById('parameterPreview');
+            preview.textContent = JSON.stringify(currentParameters, null, 2);
+        }
+        
+        function trainWithParameters() {
+            if (!currentAlgorithm) {
+                alert('请先选择一个算法！');
+                return;
+            }
+            
+            const trainingData = {
+                algorithm: currentAlgorithm,
+                parameters: currentParameters,
+                timestamp: new Date().toISOString()
+            };
+            
+            console.log('开始训练:', trainingData);
+            alert(`开始训练 ${algorithmConfigs[currentAlgorithm].name} 算法！\n参数: ${JSON.stringify(currentParameters, null, 2)}`);
+        }
+        
+        function resetParameters() {
+            if (currentAlgorithm) {
+                generateParameterControls(currentAlgorithm);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>完善超参数编辑器测试</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="app" class="min-h-screen bg-gray-100 p-8">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">完善超参数编辑器测试</h1>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- 逻辑回归参数 -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">逻辑回归超参数</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                最大迭代次数
+                                <span class="text-gray-500 text-xs ml-1">(int)</span>
+                            </label>
+                            <input 
+                                type="number"
+                                min="1"
+                                max="10000"
+                                value="1000"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                            <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
+                                <span>默认值: 1000</span>
+                                <span>范围: 1 - 10000</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                正则化参数
+                                <span class="text-gray-500 text-xs ml-1">(float)</span>
+                            </label>
+                            <input 
+                                type="number"
+                                min="0.01"
+                                max="100"
+                                step="0.01"
+                                value="1.0"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                            <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
+                                <span>默认值: 1.0</span>
+                                <span>范围: 0.01 - 100</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                求解器
+                                <span class="text-gray-500 text-xs ml-1">(str)</span>
+                            </label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="liblinear">liblinear</option>
+                                <option value="lbfgs">lbfgs</option>
+                                <option value="newton-cg">newton-cg</option>
+                                <option value="sag">sag</option>
+                                <option value="saga">saga</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 随机森林参数 -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">随机森林超参数</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                估计器数量
+                                <span class="text-gray-500 text-xs ml-1">(int)</span>
+                            </label>
+                            <input 
+                                type="number"
+                                min="1"
+                                max="1000"
+                                value="100"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                            <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
+                                <span>默认值: 100</span>
+                                <span>范围: 1 - 1000</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                最大深度
+                                <span class="text-gray-500 text-xs ml-1">(int)</span>
+                            </label>
+                            <input 
+                                type="number"
+                                min="1"
+                                max="50"
+                                value="10"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                            <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
+                                <span>默认值: 10</span>
+                                <span>范围: 1 - 50</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                特征选择策略
+                                <span class="text-gray-500 text-xs ml-1">(str)</span>
+                            </label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="auto">自动</option>
+                                <option value="sqrt">平方根</option>
+                                <option value="log2">对数</option>
+                                <option value="0.5">50%</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- K-Means参数 -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">K-Means聚类参数</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                聚类数量
+                                <span class="text-gray-500 text-xs ml-1">(int)</span>
+                            </label>
+                            <input 
+                                type="number"
+                                min="2"
+                                max="20"
+                                value="3"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                            <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
+                                <span>默认值: 3</span>
+                                <span>范围: 2 - 20</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                最大迭代次数
+                                <span class="text-gray-500 text-xs ml-1">(int)</span>
+                            </label>
+                            <input 
+                                type="number"
+                                min="10"
+                                max="1000"
+                                value="300"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                            <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
+                                <span>默认值: 300</span>
+                                <span>范围: 10 - 1000</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                初始化方法
+                                <span class="text-gray-500 text-xs ml-1">(str)</span>
+                            </label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="k-means++">k-means++</option>
+                                <option value="random">随机</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 强化学习参数 -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Q-Learning参数</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                学习率
+                                <span class="text-gray-500 text-xs ml-1">(float)</span>
+                            </label>
+                            <input 
+                                type="number"
+                                min="0.01"
+                                max="1.0"
+                                step="0.01"
+                                value="0.1"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                            <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
+                                <span>默认值: 0.1</span>
+                                <span>范围: 0.01 - 1.0</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                折扣因子
+                                <span class="text-gray-500 text-xs ml-1">(float)</span>
+                            </label>
+                            <input 
+                                type="number"
+                                min="0.1"
+                                max="1.0"
+                                step="0.01"
+                                value="0.9"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                            <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
+                                <span>默认值: 0.9</span>
+                                <span>范围: 0.1 - 1.0</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                探索率
+                                <span class="text-gray-500 text-xs ml-1">(float)</span>
+                            </label>
+                            <input 
+                                type="number"
+                                min="0.01"
+                                max="1.0"
+                                step="0.01"
+                                value="0.1"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                            <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
+                                <span>默认值: 0.1</span>
+                                <span>范围: 0.01 - 1.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 新功能展示 -->
+            <div class="mt-8 bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">新增功能特性</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="space-y-3">
+                        <h3 class="text-md font-medium text-gray-800">基础/高级参数分离</h3>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• 基础参数：常用设置</li>
+                            <li>• 高级参数：专业配置</li>
+                            <li>• 可切换显示/隐藏</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <h3 class="text-md font-medium text-gray-800">快速预设</h3>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• 快速：适合快速测试</li>
+                            <li>• 精确：追求最佳性能</li>
+                            <li>• 平衡：速度与精度平衡</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <h3 class="text-md font-medium text-gray-800">参数验证</h3>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• 实时范围检查</li>
+                            <li>• 错误提示显示</li>
+                            <li>• 输入值验证</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <h3 class="text-md font-medium text-gray-800">多种输入类型</h3>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• 数字输入框</li>
+                            <li>• 下拉选择</li>
+                            <li>• 复选框</li>
+                            <li>• 范围滑块</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <h3 class="text-md font-medium text-gray-800">智能描述</h3>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• 参数说明提示</li>
+                            <li>• 选项中文显示</li>
+                            <li>• 范围信息展示</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <h3 class="text-md font-medium text-gray-800">用户体验</h3>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• 一键重置默认值</li>
+                            <li>• 实时参数更新</li>
+                            <li>• 响应式布局</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 预设示例 -->
+            <div class="mt-8 bg-blue-50 rounded-lg p-6">
+                <h2 class="text-lg font-semibold text-blue-900 mb-4">预设配置示例</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <h3 class="text-md font-medium text-blue-800 mb-2">逻辑回归预设</h3>
+                        <div class="space-y-1 text-sm text-blue-700">
+                            <div>快速: max_iter=100, C=1.0</div>
+                            <div>精确: max_iter=1000, C=0.1</div>
+                            <div>平衡: max_iter=500, C=1.0</div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-md font-medium text-blue-800 mb-2">随机森林预设</h3>
+                        <div class="space-y-1 text-sm text-blue-700">
+                            <div>快速: n_estimators=10, max_depth=5</div>
+                            <div>精确: n_estimators=100, max_depth=10</div>
+                            <div>平衡: n_estimators=50, max_depth=8</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            setup() {
+                return {};
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

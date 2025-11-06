@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>训练结果展示界面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .model-info {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+        }
+        
+        .model-info h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .model-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .model-card {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e8ecff;
+        }
+        
+        .model-card h3 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .parameter-list {
+            list-style: none;
+        }
+        
+        .parameter-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .parameter-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .parameter-name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .parameter-value {
+            color: #667eea;
+            font-weight: 500;
+        }
+        
+        .metrics-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .metrics-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8ecff 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+        }
+        
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 1em;
+            color: #4a5568;
+            font-weight: 600;
+        }
+        
+        .metric-description {
+            font-size: 0.85em;
+            color: #718096;
+            margin-top: 8px;
+        }
+        
+        .visualization-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .visualization-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .chart-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+        
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(45deg, #f1f3f4 25%, transparent 25%), 
+                        linear-gradient(-45deg, #f1f3f4 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #f1f3f4 75%), 
+                        linear-gradient(-45deg, transparent 75%, #f1f3f4 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #718096;
+            font-size: 1.1em;
+            border: 2px dashed #cbd5e0;
+        }
+        
+        .task-specific {
+            background: #fff5f5;
+            border-left: 5px solid #f56565;
+        }
+        
+        .task-specific h2 {
+            color: #f56565;
+        }
+        
+        .classification-metrics {
+            background: #f0fff4;
+            border-left: 5px solid #48bb78;
+        }
+        
+        .classification-metrics h2 {
+            color: #48bb78;
+        }
+        
+        .regression-metrics {
+            background: #ebf8ff;
+            border-left: 5px solid #4299e1;
+        }
+        
+        .regression-metrics h2 {
+            color: #4299e1;
+        }
+        
+        .clustering-metrics {
+            background: #faf5ff;
+            border-left: 5px solid #9f7aea;
+        }
+        
+        .clustering-metrics h2 {
+            color: #9f7aea;
+        }
+        
+        .rl-metrics {
+            background: #fffaf0;
+            border-left: 5px solid #ed8936;
+        }
+        
+        .rl-metrics h2 {
+            color: #ed8936;
+        }
+        
+        .icon {
+            font-size: 1.2em;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .status-warning {
+            background: #fef5e7;
+            color: #744210;
+        }
+        
+        .status-error {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        @media (max-width: 768px) {
+            .model-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部信息 -->
+        <div class="header">
+            <h1>🎯 训练结果展示</h1>
+            <div class="subtitle">
+                <span class="status-badge status-success">训练完成</span>
+                <span style="margin-left: 20px;">任务类型: 分类 | 算法: 手写逻辑回归</span>
+            </div>
+        </div>
+        
+        <!-- 模型信息 -->
+        <div class="model-info">
+            <h2><span class="icon">🤖</span> 模型信息</h2>
+            <div class="model-details">
+                <div class="model-card">
+                    <h3>算法详情</h3>
+                    <ul class="parameter-list">
+                        <li>
+                            <span class="parameter-name">算法名称:</span>
+                            <span class="parameter-value">手写逻辑回归</span>
+                        </li>
+                        <li>
+                            <span class="parameter-name">算法类型:</span>
+                            <span class="parameter-value">监督学习 - 分类</span>
+                        </li>
+                        <li>
+                            <span class="parameter-name">实现方式:</span>
+                            <span class="parameter-value">自定义手写实现</span>
+                        </li>
+                        <li>
+                            <span class="parameter-name">训练状态:</span>
+                            <span class="parameter-value">✅ 已完成</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="model-card">
+                    <h3>超参数配置</h3>
+                    <ul class="parameter-list">
+                        <li>
+                            <span class="parameter-name">最大迭代次数:</span>
+                            <span class="parameter-value">1000</span>
+                        </li>
+                        <li>
+                            <span class="parameter-name">学习率:</span>
+                            <span class="parameter-value">0.01</span>
+                        </li>
+                        <li>
+                            <span class="parameter-name">正则化:</span>
+                            <span class="parameter-value">无</span>
+                        </li>
+                        <li>
+                            <span class="parameter-name">随机种子:</span>
+                            <span class="parameter-value">42</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 分类任务指标 -->
+        <div class="metrics-section classification-metrics">
+            <h2><span class="icon">📊</span> 分类性能指标</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">0.925</div>
+                    <div class="metric-label">准确率 (Accuracy)</div>
+                    <div class="metric-description">正确预测的样本比例</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.918</div>
+                    <div class="metric-label">精确率 (Precision)</div>
+                    <div class="metric-description">预测为正例中实际为正例的比例</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.932</div>
+                    <div class="metric-label">召回率 (Recall)</div>
+                    <div class="metric-description">实际正例中被正确预测的比例</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.925</div>
+                    <div class="metric-label">F1-Score</div>
+                    <div class="metric-description">精确率和召回率的调和平均</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.891</div>
+                    <div class="metric-label">ROC-AUC</div>
+                    <div class="metric-description">ROC曲线下的面积</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 可视化图表 -->
+        <div class="visualization-section">
+            <h2><span class="icon">📈</span> 可视化分析</h2>
+            
+            <!-- 混淆矩阵 -->
+            <div class="chart-container">
+                <div class="chart-title">混淆矩阵 (Confusion Matrix)</div>
+                <div class="chart-placeholder">
+                    🔲 混淆矩阵图表 - 展示预测类别与真实类别的对应情况
+                </div>
+            </div>
+            
+            <!-- ROC曲线 -->
+            <div class="chart-container">
+                <div class="chart-title">ROC曲线 (Receiver Operating Characteristic Curve)</div>
+                <div class="chart-placeholder">
+                    📈 ROC曲线图表 - 评估二分类模型的区分能力
+                </div>
+            </div>
+            
+            <!-- Precision-Recall曲线 -->
+            <div class="chart-container">
+                <div class="chart-title">Precision-Recall曲线</div>
+                <div class="chart-placeholder">
+                    📊 PR曲线图表 - 在类别不平衡下更直观地评估模型性能
+                </div>
+            </div>
+            
+            <!-- 类别概率分布 -->
+            <div class="chart-container">
+                <div class="chart-title">类别概率分布图</div>
+                <div class="chart-placeholder">
+                    📊 概率分布图表 - 查看模型预测概率的分布情况
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 回归任务示例 -->
+    <div class="container" style="margin-top: 50px;">
+        <div class="header">
+            <h1>🎯 回归任务结果展示</h1>
+            <div class="subtitle">
+                <span class="status-badge status-success">训练完成</span>
+                <span style="margin-left: 20px;">任务类型: 回归 | 算法: 手写线性回归</span>
+            </div>
+        </div>
+        
+        <!-- 模型信息 -->
+        <div class="model-info">
+            <h2><span class="icon">🤖</span> 模型信息</h2>
+            <div class="model-details">
+                <div class="model-card">
+                    <h3>算法详情</h3>
+                    <ul class="parameter-list">
+                        <li>
+                            <span class="parameter-name">算法名称:</span>
+                            <span class="parameter-value">手写线性回归</span>
+                        </li>
+                        <li>
+                            <span class="parameter-name">算法类型:</span>
+                            <span class="parameter-value">监督学习 - 回归</span>
+                        </li>
+                        <li>
+                            <span class="parameter-name">实现方式:</span>
+                            <span class="parameter-value">自定义手写实现</span>
+                        </li>
+                        <li>
+                            <span class="parameter-name">训练状态:</span>
+                            <span class="parameter-value">✅ 已完成</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="model-card">
+                    <h3>超参数配置</h3>
+                    <ul class="parameter-list">
+                        <li>
+                            <span class="parameter-name">拟合截距:</span>
+                            <span class="parameter-value">是</span>
+                        </li>
+                        <li>
+                            <span class="parameter-name">正则化:</span>
+                            <span class="parameter-value">无</span>
+                        </li>
+                        <li>
+                            <span class="parameter-name">求解器:</span>
+                            <span class="parameter-value">最小二乘法</span>
+                        </li>
+                        <li>
+                            <span class="parameter-name">随机种子:</span>
+                            <span class="parameter-value">42</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 回归任务指标 -->
+        <div class="metrics-section regression-metrics">
+            <h2><span class="icon">📊</span> 回归性能指标</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">0.023</div>
+                    <div class="metric-label">均方误差 (MSE)</div>
+                    <div class="metric-description">预测值与真实值差的平方的平均</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.152</div>
+                    <div class="metric-label">均方根误差 (RMSE)</div>
+                    <div class="metric-description">MSE的平方根，与原数据同量纲</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.118</div>
+                    <div class="metric-label">平均绝对误差 (MAE)</div>
+                    <div class="metric-description">预测值与真实值差的绝对值的平均</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.987</div>
+                    <div class="metric-label">决定系数 (R²)</div>
+                    <div class="metric-description">模型解释的方差比例</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.985</div>
+                    <div class="metric-label">调整R²</div>
+                    <div class="metric-description">考虑特征数量的调整决定系数</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 回归可视化 -->
+        <div class="visualization-section">
+            <h2><span class="icon">📈</span> 回归可视化分析</h2>
+            
+            <!-- 散点图 + 回归线 -->
+            <div class="chart-container">
+                <div class="chart-title">散点图 + 回归线</div>
+                <div class="chart-placeholder">
+                    📈 真实值 vs 预测值散点图 - 可判断拟合效果
+                </div>
+            </div>
+            
+            <!-- 残差图 -->
+            <div class="chart-container">
+                <div class="chart-title">残差图 (Residual Plot)</div>
+                <div class="chart-placeholder">
+                    📊 残差分布图 - 检查模型偏差和异方差性
+                </div>
+            </div>
+            
+            <!-- 预测区间图 -->
+            <div class="chart-container">
+                <div class="chart-title">预测区间图</div>
+                <div class="chart-placeholder">
+                    📈 预测区间图 - 展示预测的不确定性或置信区间
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 聚类任务示例 -->
+    <div class="container" style="margin-top: 50px;">
+        <div class="header">
+            <h1>🎯 聚类任务结果展示</h1>
+            <div class="subtitle">
+                <span class="status-badge status-success">训练完成</span>
+                <span style="margin-left: 20px;">任务类型: 聚类 | 算法: 手写K-Means</span>
+            </div>
+        </div>
+        
+        <!-- 聚类任务指标 -->
+        <div class="metrics-section clustering-metrics">
+            <h2><span class="icon">📊</span> 聚类性能指标</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">0.756</div>
+                    <div class="metric-label">轮廓系数 (Silhouette Score)</div>
+                    <div class="metric-description">衡量簇内紧密度和簇间分离度</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">342.8</div>
+                    <div class="metric-label">Calinski-Harabasz指数</div>
+                    <div class="metric-description">簇间方差与簇内方差的比值</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.423</div>
+                    <div class="metric-label">Davies-Bouldin指数</div>
+                    <div class="metric-description">簇内距离与簇间距离的比值（越小越好）</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.891</div>
+                    <div class="metric-label">调整兰德指数 (ARI)</div>
+                    <div class="metric-description">与真实标签的相似度</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 聚类可视化 -->
+        <div class="visualization-section">
+            <h2><span class="icon">📈</span> 聚类可视化分析</h2>
+            
+            <!-- 散点图/二维投影 -->
+            <div class="chart-container">
+                <div class="chart-title">散点图/二维投影</div>
+                <div class="chart-placeholder">
+                    🎯 聚类结果散点图 - 展示高维数据的聚类效果
+                </div>
+            </div>
+            
+            <!-- 簇中心可视化 -->
+            <div class="chart-container">
+                <div class="chart-title">簇中心可视化</div>
+                <div class="chart-placeholder">
+                    🎯 簇中心图 - 观察每个簇的代表性特征
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 强化学习任务示例 -->
+    <div class="container" style="margin-top: 50px;">
+        <div class="header">
+            <h1>🎯 强化学习任务结果展示</h1>
+            <div class="subtitle">
+                <span class="status-badge status-success">训练完成</span>
+                <span style="margin-left: 20px;">任务类型: 强化学习 | 算法: 手写Q-Learning</span>
+            </div>
+        </div>
+        
+        <!-- 强化学习指标 -->
+        <div class="metrics-section rl-metrics">
+            <h2><span class="icon">📊</span> 强化学习性能指标</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">156.7</div>
+                    <div class="metric-label">累计奖励</div>
+                    <div class="metric-description">所有回合的总奖励</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">3.13</div>
+                    <div class="metric-label">平均奖励</div>
+                    <div class="metric-description">每回合的平均奖励</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.78</div>
+                    <div class="metric-label">胜率</div>
+                    <div class="metric-description">成功完成任务的比例</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.89</div>
+                    <div class="metric-label">收敛速度</div>
+                    <div class="metric-description">奖励稳定性指标</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 强化学习可视化 -->
+        <div class="visualization-section">
+            <h2><span class="icon">📈</span> 强化学习可视化分析</h2>
+            
+            <!-- 奖励曲线 -->
+            <div class="chart-container">
+                <div class="chart-title">奖励曲线 (Reward Curve)</div>
+                <div class="chart-placeholder">
+                    📈 奖励曲线图 - 随训练步数或回合数展示累计奖励变化
+                </div>
+            </div>
+            
+            <!-- 策略可视化 -->
+            <div class="chart-container">
+                <div class="chart-title">策略可视化</div>
+                <div class="chart-placeholder">
+                    🎮 策略图 - 在环境中展示智能体动作选择和轨迹
+                </div>
+            </div>
+            
+            <!-- 训练过程可视化 -->
+            <div class="chart-container">
+                <div class="chart-title">训练过程可视化</div>
+                <div class="chart-placeholder">
+                    📊 损失曲线图 - 随训练轮次展示训练损失和验证损失
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

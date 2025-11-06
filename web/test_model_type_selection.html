@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模型类型选择功能测试</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="app" class="min-h-screen bg-gray-100 p-8">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">模型类型选择功能测试</h1>
+            
+            <!-- 模拟数据集选择 -->
+            <div class="bg-white rounded-lg shadow p-6 mb-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">数据集选择</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <button 
+                        v-for="dataset in mockDatasets" 
+                        :key="dataset.id"
+                        @click="selectDataset(dataset)"
+                        class="p-4 border rounded-lg text-left hover:bg-gray-50 transition-colors"
+                        :class="selectedDataset?.id === dataset.id ? 'border-blue-500 bg-blue-50' : 'border-gray-200'"
+                    >
+                        <h3 class="font-medium">{{ dataset.name }}</h3>
+                        <p class="text-sm text-gray-600">{{ dataset.task_type }}</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 模型类型选择 -->
+            <div v-if="selectedDataset" class="bg-white rounded-lg shadow p-6 mb-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">算法选择</h2>
+                
+                <!-- 模型类型选择 -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-3">选择模型类型</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button
+                            @click="selectModelType('supervised')"
+                            class="p-4 border-2 rounded-lg text-center transition-colors"
+                            :class="selectedModelType === 'supervised' 
+                                ? 'border-blue-500 bg-blue-50 text-blue-700' 
+                                : 'border-gray-200 hover:border-gray-300 text-gray-700'"
+                        >
+                            <div class="flex flex-col items-center">
+                                <svg class="h-8 w-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                </svg>
+                                <span class="font-medium">监督学习</span>
+                                <span class="text-xs text-gray-500 mt-1">分类、回归</span>
+                            </div>
+                        </button>
+                        
+                        <button
+                            @click="selectModelType('unsupervised')"
+                            class="p-4 border-2 rounded-lg text-center transition-colors"
+                            :class="selectedModelType === 'unsupervised' 
+                                ? 'border-green-500 bg-green-50 text-green-700' 
+                                : 'border-gray-200 hover:border-gray-300 text-gray-700'"
+                        >
+                            <div class="flex flex-col items-center">
+                                <svg class="h-8 w-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                                </svg>
+                                <span class="font-medium">无监督学习</span>
+                                <span class="text-xs text-gray-500 mt-1">聚类、降维</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 算法列表 -->
+                <div v-if="selectedModelType">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-md font-medium text-gray-800">
+                            {{ selectedModelType === 'supervised' ? '监督学习算法' : '无监督学习算法' }}
+                        </h3>
+                        <span class="text-sm text-gray-500">
+                            {{ filteredAlgorithms.length }} 个算法
+                        </span>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <div 
+                            v-for="algorithm in filteredAlgorithms" 
+                            :key="algorithm.id"
+                            class="border rounded-lg p-3 cursor-pointer hover:bg-gray-50 transition-colors"
+                            :class="{ 'border-blue-500 bg-blue-50': selectedAlgorithm?.id === algorithm.id }"
+                            @click="selectAlgorithm(algorithm)"
+                        >
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-gray-900">{{ algorithm.name }}</h4>
+                                    <p class="text-sm text-gray-600 mt-1">
+                                        {{ getAlgorithmDescription(algorithm.id) }}
+                                    </p>
+                                    <div class="flex items-center mt-2 space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded-full"
+                                              :class="getAlgorithmTypeClass(algorithm.id)">
+                                            {{ getAlgorithmTypeLabel(algorithm.id) }}
+                                        </span>
+                                        <span v-if="algorithm.isCustom" class="text-xs px-2 py-1 rounded-full bg-purple-100 text-purple-800">
+                                            手写实现
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="ml-3">
+                                    <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 训练控制 -->
+            <div v-if="selectedDataset && selectedAlgorithm" class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">模型训练</h2>
+                
+                <div class="space-y-4">
+                    <!-- 数据分割设置（仅监督学习显示） -->
+                    <div v-if="selectedModelType === 'supervised'">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            训练集比例: {{ trainRatio }}%
+                        </label>
+                        <input 
+                            type="range" 
+                            min="60" 
+                            max="90" 
+                            step="5"
+                            v-model="trainRatio"
+                            class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                        >
+                        <div class="flex justify-between text-xs text-gray-500 mt-1">
+                            <span>60%</span>
+                            <span>90%</span>
+                        </div>
+                    </div>
+
+                    <!-- 训练按钮 -->
+                    <button 
+                        @click="startTraining"
+                        :disabled="!canStartTraining"
+                        class="w-full flex items-center justify-center px-4 py-3 border border-transparent text-sm font-medium rounded-md text-white transition-colors"
+                        :class="canStartTraining 
+                            ? 'bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500' 
+                            : 'bg-gray-400 cursor-not-allowed'"
+                    >
+                        {{ getTrainingButtonText() }}
+                    </button>
+                    
+                    <!-- 训练提示 -->
+                    <div v-if="!canStartTraining" class="text-center text-sm text-gray-500">
+                        <p>{{ getTrainingHint() }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 状态显示 -->
+            <div class="bg-white rounded-lg shadow p-6 mt-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">当前状态</h2>
+                <div class="space-y-2">
+                    <p><strong>选择的数据集:</strong> {{ selectedDataset?.name || '未选择' }}</p>
+                    <p><strong>模型类型:</strong> {{ selectedModelType || '未选择' }}</p>
+                    <p><strong>选择的算法:</strong> {{ selectedAlgorithm?.name || '未选择' }}</p>
+                    <p><strong>可以开始训练:</strong> {{ canStartTraining ? '是' : '否' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        createApp({
+            setup() {
+                // 响应式数据
+                const selectedDataset = ref(null);
+                const selectedAlgorithm = ref(null);
+                const selectedModelType = ref(null);
+                const trainRatio = ref(70);
+
+                // 模拟数据集
+                const mockDatasets = ref([
+                    {
+                        id: 'iris',
+                        name: 'Iris 鸢尾花数据集',
+                        task_type: 'classification'
+                    },
+                    {
+                        id: 'wine',
+                        name: '红酒质量数据集',
+                        task_type: 'regression'
+                    },
+                    {
+                        id: 'clustering',
+                        name: '聚类测试数据集',
+                        task_type: 'clustering'
+                    }
+                ]);
+
+                // 过滤后的算法列表
+                const filteredAlgorithms = computed(() => {
+                    if (!selectedDataset.value || !selectedModelType.value) return [];
+                    
+                    const taskType = selectedDataset.value.task_type;
+                    
+                    if (selectedModelType.value === 'supervised') {
+                        if (taskType === 'classification') {
+                            return [
+                                { id: 'logistic_regression', name: '逻辑回归', isCustom: true },
+                                { id: 'svm', name: '支持向量机', isCustom: true },
+                                { id: 'knn', name: 'K近邻', isCustom: true },
+                                { id: 'decision_tree', name: '决策树', isCustom: true },
+                                { id: 'random_forest', name: '随机森林', isCustom: true },
+                                { id: 'naive_bayes', name: '朴素贝叶斯', isCustom: true },
+                                { id: 'gradient_boosting', name: '梯度提升', isCustom: true }
+                            ];
+                        } else if (taskType === 'regression') {
+                            return [
+                                { id: 'linear_regression', name: '线性回归', isCustom: true },
+                                { id: 'svr', name: '支持向量回归', isCustom: false },
+                                { id: 'knn_regressor', name: 'K近邻回归', isCustom: false },
+                                { id: 'decision_tree_regressor', name: '决策树回归', isCustom: false },
+                                { id: 'random_forest_regressor', name: '随机森林回归', isCustom: false },
+                                { id: 'gradient_boosting_regressor', name: '梯度提升回归', isCustom: false }
+                            ];
+                        }
+                    } else if (selectedModelType.value === 'unsupervised') {
+                        if (taskType === 'clustering') {
+                            return [
+                                { id: 'kmeans', name: 'K-Means聚类', isCustom: true },
+                                { id: 'dbscan', name: 'DBSCAN聚类', isCustom: false }
+                            ];
+                        } else {
+                            return [
+                                { id: 'kmeans', name: 'K-Means聚类', isCustom: true },
+                                { id: 'dbscan', name: 'DBSCAN聚类', isCustom: false },
+                                { id: 'pca', name: '主成分分析', isCustom: true }
+                            ];
+                        }
+                    }
+                    
+                    return [];
+                });
+
+                // 计算是否可以开始训练
+                const canStartTraining = computed(() => {
+                    return selectedDataset.value && selectedModelType.value && selectedAlgorithm.value;
+                });
+
+                // 辅助函数
+                const getAlgorithmDescription = (algorithmId) => {
+                    const descriptions = {
+                        'logistic_regression': '线性分类算法，适用于二分类和多分类',
+                        'svm': '支持向量机，适用于高维数据和小样本',
+                        'knn': '基于距离的非参数分类算法',
+                        'decision_tree': '基于规则的树状分类模型',
+                        'random_forest': '集成多个决策树的强分类器',
+                        'naive_bayes': '基于贝叶斯定理的概率分类器',
+                        'gradient_boosting': '梯度提升集成算法',
+                        'linear_regression': '线性回归，适用于连续值预测',
+                        'svr': '支持向量回归',
+                        'knn_regressor': 'K近邻回归',
+                        'decision_tree_regressor': '决策树回归',
+                        'random_forest_regressor': '随机森林回归',
+                        'gradient_boosting_regressor': '梯度提升回归',
+                        'kmeans': 'K均值聚类算法',
+                        'dbscan': '基于密度的聚类算法，可发现任意形状的聚类',
+                        'pca': '主成分分析降维算法'
+                    };
+                    return descriptions[algorithmId] || '机器学习算法';
+                };
+
+                const getAlgorithmTypeLabel = (algorithmId) => {
+                    const typeLabels = {
+                        'logistic_regression': '分类',
+                        'svm': '分类',
+                        'knn': '分类',
+                        'decision_tree': '分类',
+                        'random_forest': '分类',
+                        'naive_bayes': '分类',
+                        'gradient_boosting': '分类',
+                        'linear_regression': '回归',
+                        'svr': '回归',
+                        'knn_regressor': '回归',
+                        'decision_tree_regressor': '回归',
+                        'random_forest_regressor': '回归',
+                        'gradient_boosting_regressor': '回归',
+                        'kmeans': '聚类',
+                        'dbscan': '聚类',
+                        'pca': '降维'
+                    };
+                    return typeLabels[algorithmId] || '未知';
+                };
+
+                const getAlgorithmTypeClass = (algorithmId) => {
+                    const typeClasses = {
+                        'logistic_regression': 'bg-blue-100 text-blue-800',
+                        'svm': 'bg-blue-100 text-blue-800',
+                        'knn': 'bg-blue-100 text-blue-800',
+                        'decision_tree': 'bg-blue-100 text-blue-800',
+                        'random_forest': 'bg-blue-100 text-blue-800',
+                        'naive_bayes': 'bg-blue-100 text-blue-800',
+                        'gradient_boosting': 'bg-blue-100 text-blue-800',
+                        'linear_regression': 'bg-green-100 text-green-800',
+                        'svr': 'bg-green-100 text-green-800',
+                        'knn_regressor': 'bg-green-100 text-green-800',
+                        'decision_tree_regressor': 'bg-green-100 text-green-800',
+                        'random_forest_regressor': 'bg-green-100 text-green-800',
+                        'gradient_boosting_regressor': 'bg-green-100 text-green-800',
+                        'kmeans': 'bg-purple-100 text-purple-800',
+                        'dbscan': 'bg-purple-100 text-purple-800',
+                        'pca': 'bg-orange-100 text-orange-800'
+                    };
+                    return typeClasses[algorithmId] || 'bg-gray-100 text-gray-800';
+                };
+
+                const getTrainingButtonText = () => {
+                    if (!selectedDataset.value) return '请选择数据集';
+                    if (!selectedModelType.value) return '请选择模型类型';
+                    if (!selectedAlgorithm.value) return '请选择算法';
+                    return '开始训练';
+                };
+
+                const getTrainingHint = () => {
+                    if (!selectedDataset.value) return '请先选择一个数据集';
+                    if (!selectedModelType.value) return '请选择监督学习或无监督学习';
+                    if (!selectedAlgorithm.value) return '请选择一个算法';
+                    return '';
+                };
+
+                // 选择函数
+                const selectDataset = (dataset) => {
+                    selectedDataset.value = dataset;
+                    selectedAlgorithm.value = null;
+                    selectedModelType.value = null;
+                };
+
+                const selectModelType = (modelType) => {
+                    selectedModelType.value = modelType;
+                    selectedAlgorithm.value = null;
+                };
+
+                const selectAlgorithm = (algorithm) => {
+                    selectedAlgorithm.value = algorithm;
+                };
+
+                const startTraining = () => {
+                    if (!canStartTraining.value) {
+                        alert('请完成所有必要选择：数据集、模型类型、算法');
+                        return;
+                    }
+                    alert(`开始训练！\n数据集: ${selectedDataset.value.name}\n模型类型: ${selectedModelType.value}\n算法: ${selectedAlgorithm.value.name}`);
+                };
+
+                return {
+                    selectedDataset,
+                    selectedAlgorithm,
+                    selectedModelType,
+                    trainRatio,
+                    mockDatasets,
+                    filteredAlgorithms,
+                    canStartTraining,
+                    getAlgorithmDescription,
+                    getAlgorithmTypeLabel,
+                    getAlgorithmTypeClass,
+                    getTrainingButtonText,
+                    getTrainingHint,
+                    selectDataset,
+                    selectModelType,
+                    selectAlgorithm,
+                    startTraining
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
